@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/Services/" />
+  <Folder Name="/Services/IdentityService/">
+    <Project Path="Services/IdentityService/IdentityService.Api/IdentityService.Api.csproj" />
+  </Folder>
+  <Folder Name="/Services/ProductService/">
+    <Project Path="Services/ProductService/ProductService.Api/ProductService.Api.csproj" />
+  </Folder>
+  <Project Path="ApiGateway/ApiGateway.csproj" />
+</Solution>
