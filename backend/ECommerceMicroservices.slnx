@@ -6,5 +6,11 @@
   <Folder Name="/Services/ProductService/">
     <Project Path="Services/ProductService/ProductService.Api/ProductService.Api.csproj" />
   </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitignore" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/ECommerceMicroservices.Tests/ECommerceMicroservices.Tests.csproj" />
+  </Folder>
   <Project Path="ApiGateway/ApiGateway.csproj" />
 </Solution>

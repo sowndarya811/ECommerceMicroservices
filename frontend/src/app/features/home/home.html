@@ -1,0 +1,30 @@
+﻿<h1>Welcome to E-Commerce!</h1>
+
+<h2>Products</h2>
+
+@if (errorMessage) {
+  <p>{{ errorMessage }}</p>
+} @else if (products.length === 0) {
+  <p>No products available.</p>
+} @else {
+  @for (product of products; track product.productId) {
+    <div>
+      <h3>{{ product.productName }}</h3>
+      <p>{{ product.description }}</p>
+      <p>Category: {{ product.categoryName }}</p>
+      <p>Price: &#8377;{{ product.price }}</p>
+      <button (click)="addToCart()">Add to Cart</button>
+    </div>
+    <hr>
+  }
+}
+
+<p>Cart Items: {{ cartCount }}</p>
+
+<hr>
+
+<h2>Customer Details</h2>
+<label>Enter your name:</label>
+<input type="text" [(ngModel)]="customerName" placeholder="Enter your name">
+<p>Welcome, {{ customerName }}!</p>
+
