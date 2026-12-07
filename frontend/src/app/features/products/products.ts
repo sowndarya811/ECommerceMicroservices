@@ -50,7 +50,7 @@ import { Category, CategoryService } from '../../services/category.service';
         <h3>{{ product.productName }}</h3>
         <p>{{ product.description }}</p>
         <p>Category: {{ product.categoryName }}</p>
-        <p>Price: ?{{ product.price }}</p>
+        <p>Price: &#8377;{{ product.price }}</p>
         <button type="button" (click)="editProduct(product)">Edit</button>
         <button type="button" (click)="deleteProduct(product.productId)">Delete</button>
         <hr>

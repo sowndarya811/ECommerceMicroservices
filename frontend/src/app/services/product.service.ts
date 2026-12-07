@@ -23,7 +23,7 @@ export interface ProductRequest {
 @Injectable({ providedIn: 'root' })
 export class ProductService {
   private http = inject(HttpClient);
-  private apiUrl = 'https://localhost:7233/api/products';
+  private apiUrl = 'http://localhost:5105/api/products';
 
   getProducts(): Observable<Product[]> {
     return this.http.get<Product[]>(this.apiUrl);
@@ -41,3 +41,4 @@ export class ProductService {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }
+
