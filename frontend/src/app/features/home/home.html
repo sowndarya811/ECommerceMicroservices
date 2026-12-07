@@ -1,4 +1,9 @@
-﻿<h1>Welcome to E-Commerce!</h1>
+<h1>Welcome to E-Commerce!</h1>
+
+<nav>
+  <a routerLink="/categories">Manage Categories</a> |
+  <a routerLink="/products">Manage Products</a>
+</nav>
 
 <h2>Products</h2>
 
@@ -27,4 +32,3 @@
 <label>Enter your name:</label>
 <input type="text" [(ngModel)]="customerName" placeholder="Enter your name">
 <p>Welcome, {{ customerName }}!</p>
-
