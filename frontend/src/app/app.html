@@ -1,1 +1,20 @@
+<nav class="main-nav">
+  <a routerLink="/">Home</a>
+
+  @if (isLoggedIn && role === 'Admin') {
+  <a routerLink="/products">Manage Products</a>
+  <a routerLink="/categories">Manage Categories</a>
+  }
+
+  <span class="spacer"></span>
+
+  @if (isLoggedIn) {
+  <span>Welcome, {{ fullName }}</span>
+  <button (click)="logout()">Logout</button>
+  } @else {
+  <a routerLink="/login">Login</a>
+  <a routerLink="/register">Register</a>
+  }
+</nav>
+
 <router-outlet />

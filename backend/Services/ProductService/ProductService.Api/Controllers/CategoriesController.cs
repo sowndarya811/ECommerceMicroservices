@@ -1,3 +1,5 @@
+
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ProductService.Api.DTOs;
 using ProductService.Api.Services;
@@ -16,6 +18,7 @@ public class CategoriesController : ControllerBase
     }
 
     [HttpGet]
+    [AllowAnonymous]
     public async Task<IActionResult> GetCategories()
     {
         var categories = await _service.GetAllAsync();
@@ -30,6 +33,7 @@ public class CategoriesController : ControllerBase
     }
 
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetCategory(int id)
     {
         var category = await _service.GetByIdAsync(id);
@@ -47,9 +51,11 @@ public class CategoriesController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> CreateCategory(CategoryCreateDto dto)
     {
-        var result = await _service.CreateAsync(dto.CategoryName, dto.Description);
+        var result = await _service.CreateAsync(
+            dto.CategoryName, dto.Description);
 
         if (!result.Success)
             return result.Message.Contains("already exists")
@@ -70,9 +76,12 @@ public class CategoriesController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
-    public async Task<IActionResult> UpdateCategory(int id, CategoryCreateDto dto)
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> UpdateCategory(
+        int id, CategoryCreateDto dto)
     {
-        var result = await _service.UpdateAsync(id, dto.CategoryName, dto.Description);
+        var result = await _service.UpdateAsync(
+            id, dto.CategoryName, dto.Description);
 
         if (!result.Success)
         {
@@ -96,6 +105,7 @@ public class CategoriesController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteCategory(int id)
     {
         var result = await _service.DeleteAsync(id);

@@ -17,7 +17,7 @@ export interface CategoryRequest {
 @Injectable({ providedIn: 'root' })
 export class CategoryService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:5105/api/categories';
+  private apiUrl = 'http://localhost:5035/api/categories';
 
   getCategories(): Observable<Category[]> {
     return this.http.get<Category[]>(this.apiUrl);

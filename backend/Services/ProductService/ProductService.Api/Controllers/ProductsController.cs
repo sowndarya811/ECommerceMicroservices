@@ -1,3 +1,5 @@
+
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ProductService.Api.DTOs;
 using ProductService.Api.Services;
@@ -16,14 +18,15 @@ public class ProductsController : ControllerBase
     }
 
     [HttpGet]
+    [AllowAnonymous]
     public async Task<IActionResult> GetProducts()
     {
         var products = await _service.GetAllAsync();
-
         return Ok(products.Select(ToDto));
     }
 
     [HttpGet("{id:int}")]
+    [AllowAnonymous]
     public async Task<IActionResult> GetProduct(int id)
     {
         var product = await _service.GetByIdAsync(id);
@@ -35,6 +38,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> CreateProduct(ProductCreateDto dto)
     {
         var result = await _service.CreateAsync(
@@ -56,7 +60,9 @@ public class ProductsController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
-    public async Task<IActionResult> UpdateProduct(int id, ProductCreateDto dto)
+    [Authorize(Roles = "Admin")]
+    public async Task<IActionResult> UpdateProduct(
+        int id, ProductCreateDto dto)
     {
         var result = await _service.UpdateAsync(
             id, dto.ProductName, dto.Description, dto.Price, dto.CategoryId);
@@ -75,6 +81,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> DeleteProduct(int id)
     {
         var result = await _service.DeleteAsync(id);

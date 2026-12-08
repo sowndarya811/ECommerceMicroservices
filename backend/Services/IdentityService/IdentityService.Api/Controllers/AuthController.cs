@@ -1,3 +1,4 @@
+
 using IdentityService.Api.Data;
 using IdentityService.Api.DTOs;
 using IdentityService.Api.Entities;
@@ -5,6 +6,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using System.ComponentModel.DataAnnotations;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -37,7 +39,31 @@ public class AuthController : ControllerBase
             return BadRequest("All fields are required.");
         }
 
+        var fullName = request.FullName.Trim();
         var email = request.Email.Trim().ToLowerInvariant();
+        var password = request.Password;
+
+        if (fullName.Length > 100)
+            return BadRequest("Full name cannot exceed 100 characters.");
+
+        if (email.Length > 150 ||
+            !new EmailAddressAttribute().IsValid(email))
+        {
+            return BadRequest("Enter a valid email address.");
+        }
+
+        if (password.Length < 8 ||
+            password.Length > 128 ||
+            !password.Any(char.IsUpper) ||
+            !password.Any(char.IsLower) ||
+            !password.Any(char.IsDigit) ||
+            !password.Any(c => !char.IsLetterOrDigit(c)))
+        {
+            return BadRequest(
+                "Password must contain at least 8 characters, " +
+                "one uppercase letter, one lowercase letter, " +
+                "one number and one special character.");
+        }
 
         if (await _context.Users.AnyAsync(u => u.Email == email))
             return Conflict("Email is already registered.");
@@ -50,17 +76,26 @@ public class AuthController : ControllerBase
 
         var user = new User
         {
-            FullName = request.FullName.Trim(),
+            FullName = fullName,
             Email = email,
             RoleId = customerRole.RoleId,
             IsActive = true,
             CreatedAt = DateTime.UtcNow
         };
 
-        user.PasswordHash = _passwordHasher.HashPassword(user, request.Password);
+        user.PasswordHash = _passwordHasher.HashPassword(
+            user, password);
 
         _context.Users.Add(user);
-        await _context.SaveChangesAsync();
+
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return Conflict("Email is already registered.");
+        }
 
         var token = GenerateToken(user, customerRole.RoleName);
 
@@ -84,6 +119,12 @@ public class AuthController : ControllerBase
         }
 
         var email = request.Email.Trim().ToLowerInvariant();
+
+        if (email.Length > 150 ||
+            !new EmailAddressAttribute().IsValid(email))
+        {
+            return BadRequest("Enter a valid email address.");
+        }
 
         var user = await _context.Users
             .Include(u => u.Role)
@@ -113,16 +154,27 @@ public class AuthController : ControllerBase
     private string GenerateToken(User user, string role)
     {
         var key = _configuration["Jwt:Key"]
-            ?? throw new InvalidOperationException("JWT key is missing.");
+            ?? throw new InvalidOperationException(
+                "JWT key is missing.");
 
-        var issuer = _configuration["Jwt:Issuer"];
-        var audience = _configuration["Jwt:Audience"];
+        var issuer = _configuration["Jwt:Issuer"]
+            ?? throw new InvalidOperationException(
+                "JWT issuer is missing.");
+
+        var audience = _configuration["Jwt:Audience"]
+            ?? throw new InvalidOperationException(
+                "JWT audience is missing.");
 
         var claims = new[]
         {
-            new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
+            new Claim(
+                ClaimTypes.NameIdentifier,
+                user.UserId.ToString()),
+
             new Claim(ClaimTypes.Name, user.FullName),
+
             new Claim(ClaimTypes.Email, user.Email),
+
             new Claim(ClaimTypes.Role, role)
         };
 
@@ -130,7 +182,8 @@ public class AuthController : ControllerBase
             Encoding.UTF8.GetBytes(key));
 
         var credentials = new SigningCredentials(
-            signingKey, SecurityAlgorithms.HmacSha256);
+            signingKey,
+            SecurityAlgorithms.HmacSha256);
 
         var token = new JwtSecurityToken(
             issuer: issuer,
@@ -139,6 +192,7 @@ public class AuthController : ControllerBase
             expires: DateTime.UtcNow.AddHours(2),
             signingCredentials: credentials);
 
-        return new JwtSecurityTokenHandler().WriteToken(token);
+        return new JwtSecurityTokenHandler()
+            .WriteToken(token);
     }
 }

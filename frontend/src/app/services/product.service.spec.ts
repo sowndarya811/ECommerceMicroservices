@@ -11,7 +11,7 @@ describe('ProductService', () => {
   let service: ProductService;
   let httpMock: HttpTestingController;
 
-  const apiUrl = 'http://localhost:5105/api/products';
+  const apiUrl = 'http://localhost:5035/api/products';
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -74,3 +74,4 @@ describe('ProductService', () => {
     request.flush(null);
   });
 });
+

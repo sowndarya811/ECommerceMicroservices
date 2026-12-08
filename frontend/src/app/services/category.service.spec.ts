@@ -11,7 +11,7 @@ describe('CategoryService', () => {
   let service: CategoryService;
   let httpMock: HttpTestingController;
 
-  const apiUrl = 'http://localhost:5105/api/categories';
+  const apiUrl = 'http://localhost:5035/api/categories';
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -70,3 +70,4 @@ describe('CategoryService', () => {
     request.flush(null);
   });
 });
+
