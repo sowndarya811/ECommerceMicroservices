@@ -1,0 +1,61 @@
+
+<div class="cart-container">
+  <h1>Shopping Cart</h1>
+
+  <a routerLink="/">Continue Shopping</a>
+
+  @if (loading) {
+  <p>Loading cart...</p>
+  }
+
+  @if (errorMessage) {
+  <p class="error">{{ errorMessage }}</p>
+  }
+
+  @if (successMessage) {
+  <p class="success">{{ successMessage }}</p>
+  }
+
+  @if (!loading && cart) {
+  @if (cart.items.length === 0) {
+  <h3>Your cart is empty.</h3>
+  <a routerLink="/">Browse Products</a>
+  } @else {
+  <div class="cart-items">
+    @for (item of cart.items; track item.cartItemId) {
+    <div class="cart-item">
+      <div>
+        <h3>{{ item.productName }}</h3>
+        <p>Unit Price: ₹{{ item.unitPrice }}</p>
+        <p>Available Stock: {{ item.stockQuantity }}</p>
+        <p>Subtotal: ₹{{ item.subtotal }}</p>
+      </div>
+
+      <div class="quantity-controls">
+        <label>Quantity:</label>
+        <input #quantityInput
+               type="number"
+               min="1"
+               [max]="item.stockQuantity"
+               [value]="item.quantity">
+        <button type="button"
+                (click)="updateQuantity(item.cartItemId, +quantityInput.value)">
+          Update
+        </button>
+
+        <button type="button"
+                class="remove-btn"
+                (click)="removeItem(item.cartItemId)">
+          Remove
+        </button>
+      </div>
+    </div>
+    }
+  </div>
+
+  <div class="cart-total">
+    <h2>Total: ₹{{ cart.totalAmount }}</h2>
+  </div>
+  }
+  }
+</div>

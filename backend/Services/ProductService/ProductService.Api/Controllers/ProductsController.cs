@@ -25,6 +25,48 @@ public class ProductsController : ControllerBase
         return Ok(products.Select(ToDto));
     }
 
+    [HttpGet("search")]
+    [AllowAnonymous]
+    public async Task<IActionResult> SearchProducts(
+        [FromQuery] ProductSearchDto search)
+    {
+        if (search.MinPrice < 0 || search.MaxPrice < 0)
+            return BadRequest(new { message = "Price cannot be negative." });
+
+        if (search.MinPrice.HasValue &&
+            search.MaxPrice.HasValue &&
+            search.MinPrice.Value > search.MaxPrice.Value)
+        {
+            return BadRequest(new
+            {
+                message = "Minimum price cannot exceed maximum price."
+            });
+        }
+
+        if (search.CategoryId.HasValue && search.CategoryId.Value <= 0)
+            return BadRequest(new { message = "Invalid category ID." });
+
+        if (search.PageNumber < 1 || search.PageSize < 1)
+            return BadRequest(new { message = "Invalid pagination values." });
+
+        var result = await _service.SearchAsync(search);
+
+        var pageSize = Math.Clamp(search.PageSize, 1, 100);
+        var pageNumber = Math.Max(1, search.PageNumber);
+
+        var response = new ProductPagedResponseDto
+        {
+            Products = result.Products.Select(ToDto).ToList(),
+            TotalRecords = result.TotalRecords,
+            PageNumber = pageNumber,
+            PageSize = pageSize,
+            TotalPages = (int)Math.Ceiling(
+                (double)result.TotalRecords / pageSize)
+        };
+
+        return Ok(response);
+    }
+
     [HttpGet("{id:int}")]
     [AllowAnonymous]
     public async Task<IActionResult> GetProduct(int id)
@@ -103,6 +145,7 @@ public class ProductsController : ControllerBase
             Price = product.Price,
             CategoryId = product.CategoryId,
             CategoryName = product.Category?.CategoryName ?? string.Empty,
+            StockQuantity = product.StockQuantity,
             IsActive = product.IsActive,
             CreatedAt = product.CreatedAt
         };

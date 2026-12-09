@@ -1,5 +1,6 @@
+
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface Product {
@@ -9,6 +10,7 @@ export interface Product {
   price: number;
   categoryId: number;
   categoryName: string;
+  stockQuantity: number;
   isActive?: boolean;
   createdAt?: string;
 }
@@ -20,6 +22,25 @@ export interface ProductRequest {
   categoryId: number;
 }
 
+export interface ProductSearchRequest {
+  keyword?: string;
+  categoryId?: number | null;
+  minPrice?: number | null;
+  maxPrice?: number | null;
+  sortBy?: string;
+  sortOrder?: string;
+  pageNumber?: number;
+  pageSize?: number;
+}
+
+export interface ProductPagedResponse {
+  products: Product[];
+  totalRecords: number;
+  pageNumber: number;
+  pageSize: number;
+  totalPages: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ProductService {
   private http = inject(HttpClient);
@@ -27,6 +48,43 @@ export class ProductService {
 
   getProducts(): Observable<Product[]> {
     return this.http.get<Product[]>(this.apiUrl);
+  }
+
+  getProductById(id: number): Observable<Product> {
+    return this.http.get<Product>(`${this.apiUrl}/${id}`);
+  }
+
+  searchProducts(
+    search: ProductSearchRequest
+  ): Observable<ProductPagedResponse> {
+    let params = new HttpParams();
+
+    if (search.keyword) {
+      params = params.set('keyword', search.keyword);
+    }
+
+    if (search.categoryId) {
+      params = params.set('categoryId', search.categoryId);
+    }
+
+    if (search.minPrice !== null && search.minPrice !== undefined) {
+      params = params.set('minPrice', search.minPrice);
+    }
+
+    if (search.maxPrice !== null && search.maxPrice !== undefined) {
+      params = params.set('maxPrice', search.maxPrice);
+    }
+
+    params = params
+      .set('sortBy', search.sortBy ?? 'name')
+      .set('sortOrder', search.sortOrder ?? 'asc')
+      .set('pageNumber', search.pageNumber ?? 1)
+      .set('pageSize', search.pageSize ?? 10);
+
+    return this.http.get<ProductPagedResponse>(
+      `${this.apiUrl}/search`,
+      { params }
+    );
   }
 
   createProduct(data: ProductRequest): Observable<Product> {
@@ -41,4 +99,3 @@ export class ProductService {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 }
-

@@ -9,6 +9,7 @@
   <span class="spacer"></span>
 
   @if (isLoggedIn) {
+  <a routerLink="/cart">Shopping Cart</a>
   <span>Welcome, {{ fullName }}</span>
   <button (click)="logout()">Logout</button>
   } @else {

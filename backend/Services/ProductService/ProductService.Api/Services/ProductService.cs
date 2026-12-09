@@ -1,3 +1,5 @@
+
+using ProductService.Api.DTOs;
 using ProductService.Api.Entities;
 using ProductService.Api.Repositories;
 
@@ -7,10 +9,16 @@ public interface IProductService
 {
     Task<List<Product>> GetAllAsync();
     Task<Product?> GetByIdAsync(int id);
+
+    Task<(List<Product> Products, int TotalRecords)> SearchAsync(
+        ProductSearchDto search);
+
     Task<(bool Success, string Message, Product? Product)> CreateAsync(
         string name, string? description, decimal price, int categoryId);
+
     Task<(bool Success, string Message, Product? Product)> UpdateAsync(
         int id, string name, string? description, decimal price, int categoryId);
+
     Task<(bool Success, string Message)> DeleteAsync(int id);
 }
 
@@ -28,6 +36,12 @@ public class ProductService : IProductService
 
     public Task<Product?> GetByIdAsync(int id)
         => _repository.GetByIdAsync(id);
+
+    public Task<(List<Product> Products, int TotalRecords)> SearchAsync(
+        ProductSearchDto search)
+    {
+        return _repository.SearchAsync(search);
+    }
 
     public async Task<(bool Success, string Message, Product? Product)> CreateAsync(
         string name, string? description, decimal price, int categoryId)
@@ -106,4 +120,3 @@ public class ProductService : IProductService
         return (true, "Product deleted successfully.");
     }
 }
-
