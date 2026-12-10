@@ -1,0 +1,74 @@
+
+<div class="checkout-container">
+  <h1>Checkout</h1>
+
+  <a routerLink="/cart">Back to Cart</a>
+
+  @if (loading) {
+  <p>Loading your order summary...</p>
+  }
+
+  @if (errorMessage) {
+  <p class="error">{{ errorMessage }}</p>
+  }
+
+  @if (cart && cart.items.length > 0) {
+  <div class="checkout-layout">
+    <section class="checkout-form">
+      <h2>Delivery Information</h2>
+
+      <form [formGroup]="checkoutForm" (ngSubmit)="placeOrder()">
+        <label for="deliveryAddress">Delivery Address</label>
+
+        <textarea id="deliveryAddress"
+                  formControlName="deliveryAddress"
+                  rows="5"
+                  placeholder="Enter your complete delivery address">
+          </textarea>
+
+        @if (checkoutForm.controls.deliveryAddress.touched &&
+        checkoutForm.controls.deliveryAddress.errors?.['required']) {
+        <p class="error">Delivery address is required.</p>
+        }
+
+        @if (checkoutForm.controls.deliveryAddress.touched &&
+        checkoutForm.controls.deliveryAddress.errors?.['minlength']) {
+        <p class="error">Address must contain at least 10 characters.</p>
+        }
+
+        @if (checkoutForm.controls.deliveryAddress.errors?.['maxlength']) {
+        <p class="error">Address cannot exceed 500 characters.</p>
+        }
+
+        <label for="paymentMethod">Payment Method</label>
+
+        <select id="paymentMethod" formControlName="paymentMethod">
+          <option value="Simulated">Simulated Payment</option>
+        </select>
+
+        <p class="payment-note">
+          This is a simulated payment. No real payment will be processed.
+        </p>
+
+        <button type="submit" [disabled]="submitting">
+          {{ submitting ? 'Placing Order...' : 'Place Order' }}
+        </button>
+      </form>
+    </section>
+
+    <section class="order-summary">
+      <h2>Order Summary</h2>
+
+      @for (item of cart.items; track item.cartItemId) {
+      <div class="summary-item">
+        <span>{{ item.productName }} × {{ item.quantity }}</span>
+        <strong>₹{{ item.unitPrice * item.quantity }}</strong>
+      </div>
+      }
+
+      <hr>
+      <h3>Total: ₹{{ cart.totalAmount }}</h3>
+    </section>
+  </div>
+  }
+</div>

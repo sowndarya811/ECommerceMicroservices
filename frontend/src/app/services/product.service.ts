@@ -1,7 +1,7 @@
 
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 
 export interface Product {
   productId: number;
@@ -41,13 +41,22 @@ export interface ProductPagedResponse {
   totalPages: number;
 }
 
+interface ProductApiResponse {
+  value: Product[];
+  Count: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ProductService {
   private http = inject(HttpClient);
   private apiUrl = 'http://localhost:5035/api/products';
 
   getProducts(): Observable<Product[]> {
-    return this.http.get<Product[]>(this.apiUrl);
+    return this.http
+      .get<ProductApiResponse>(this.apiUrl)
+      .pipe(
+        map(response => response.value ?? [])
+      );
   }
 
   getProductById(id: number): Observable<Product> {

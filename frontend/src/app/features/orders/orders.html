@@ -1,0 +1,93 @@
+
+<div class="orders-container">
+  <h1>My Orders</h1>
+
+  <a routerLink="/">Continue Shopping</a>
+
+  @if (loading) {
+  <p>Loading orders...</p>
+  }
+
+  @if (errorMessage) {
+  <p class="error">{{ errorMessage }}</p>
+  }
+
+  @if (successMessage) {
+  <p class="success">{{ successMessage }}</p>
+  }
+
+  @if (!loading && selectedOrder) {
+  <section class="order-details">
+    <h2>Order #{{ selectedOrder.orderId }}</h2>
+
+    <p>
+      <strong>Order Date:</strong>
+      {{ selectedOrder.orderDate | date:'medium' }}
+    </p>
+
+    <p>
+      <strong>Status:</strong>
+      {{ selectedOrder.orderStatus }}
+    </p>
+
+    <p>
+      <strong>Payment:</strong>
+      {{ selectedOrder.paymentStatus }}
+    </p>
+
+    <p>
+      <strong>Delivery Address:</strong>
+      {{ selectedOrder.deliveryAddress }}
+    </p>
+
+    <h3>Ordered Items</h3>
+
+    @for (item of selectedOrder.items; track item.orderItemId) {
+    <div class="order-item">
+      <div>
+        <strong>{{ item.productName }}</strong>
+        <p>Quantity: {{ item.quantity }}</p>
+        <p>Unit Price: ₹{{ item.unitPrice }}</p>
+      </div>
+      <strong>₹{{ item.subtotal }}</strong>
+    </div>
+    }
+
+    <h3>Total: ₹{{ selectedOrder.totalAmount }}</h3>
+
+    @if (selectedOrder.orderStatus === 'Confirmed') {
+    <button class="cancel-button" (click)="cancelOrder()">
+      Cancel Order
+    </button>
+    }
+
+    <p>
+      <a routerLink="/orders">Back to Order History</a>
+    </p>
+  </section>
+  }
+
+  @if (!loading && !selectedOrder && !errorMessage) {
+  @if (orders.length === 0) {
+  <h3>You haven't placed any orders yet.</h3>
+  <a routerLink="/">Browse Products</a>
+  } @else {
+  <section class="orders-list">
+    @for (order of orders; track order.orderId) {
+    <article class="order-card">
+      <h2>Order #{{ order.orderId }}</h2>
+
+      <p>Date: {{ order.orderDate | date:'medium' }}</p>
+      <p>Status: <strong>{{ order.orderStatus }}</strong></p>
+      <p>Payment: {{ order.paymentStatus }}</p>
+      <p>Total: ₹{{ order.totalAmount }}</p>
+
+      <a [routerLink]="['/orders', order.orderId]">
+        View Order Details
+      </a>
+    </article>
+    }
+  </section>
+  }
+  }
+</div>

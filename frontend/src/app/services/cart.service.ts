@@ -71,14 +71,17 @@ export class CartService {
     );
   }
 
+
   addToCart(productId: number, quantity: number): Observable<Cart> {
-    return this.http.post<Cart>(`${this.apiUrl}/items`, {
-      productId,
-      quantity
-    }).pipe(
+    return this.http.post<{ message: string; cart: Cart }>(
+      `${this.apiUrl}/items`,
+      { productId, quantity }
+    ).pipe(
+      map(response => response.cart),
       tap(cart => this.cartSubject.next(cart))
     );
   }
+
 
   updateQuantity(
     cartItemId: number,
