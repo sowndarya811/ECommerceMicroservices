@@ -20,4 +20,5 @@ public class Product
 
     // Navigation property
     public Category Category { get; set; } = null!;
+public Inventory Inventory { get; set; } = null!;
 }

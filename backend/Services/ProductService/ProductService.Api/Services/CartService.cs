@@ -48,10 +48,17 @@ public class CartService : ICartService
         if (product == null)
             return (false, "Product not found or unavailable.", null);
 
-        if (product.StockQuantity <= 0)
+        if (product.Inventory == null)
+            return (false, "Inventory record not found for this product.", null);
+
+        var availableStock = Math.Min(
+            product.StockQuantity,
+            product.Inventory.AvailableStock);
+
+        if (availableStock <= 0)
             return (false, "Product is out of stock.", null);
 
-        if (quantity > product.StockQuantity)
+        if (quantity > availableStock)
             return (false, "Requested quantity exceeds available stock.", null);
 
         var cart = await _repository.GetCartByUserIdAsync(userId);
@@ -67,7 +74,7 @@ public class CartService : ICartService
 
         if (existingItem != null)
         {
-            if (existingItem.Quantity + quantity > product.StockQuantity)
+            if (existingItem.Quantity + quantity > availableStock)
                 return (false, "Requested quantity exceeds available stock.", null);
 
             existingItem.Quantity += quantity;
@@ -110,7 +117,14 @@ public class CartService : ICartService
         if (item.Product == null || !item.Product.IsActive)
             return (false, "Product is unavailable.", null);
 
-        if (quantity > item.Product.StockQuantity)
+        if (item.Product.Inventory == null)
+            return (false, "Inventory record not found for this product.", null);
+
+        var availableStock = Math.Min(
+            item.Product.StockQuantity,
+            item.Product.Inventory.AvailableStock);
+
+        if (quantity > availableStock)
             return (false, "Requested quantity exceeds available stock.", null);
 
         item.Quantity = quantity;
@@ -155,7 +169,7 @@ public class CartService : ICartService
                 UnitPrice = item.UnitPrice,
                 Quantity = item.Quantity,
                 Subtotal = item.UnitPrice * item.Quantity,
-                StockQuantity = item.Product.StockQuantity
+                StockQuantity = item.Product.Inventory?.AvailableStock ?? 0
             }).ToList();
 
         return new CartResponseDto

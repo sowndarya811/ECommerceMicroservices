@@ -47,7 +47,8 @@ public class OrderService : IOrderService
         {
             var cart = await _context.Carts
                 .Include(c => c.Items)
-                .ThenInclude(i => i.Product)
+                    .ThenInclude(i => i.Product)
+                        .ThenInclude(p => p.Inventory)
                 .FirstOrDefaultAsync(c => c.UserId == userId);
 
             if (cart == null || !cart.Items.Any())
@@ -61,9 +62,18 @@ public class OrderService : IOrderService
                 if (item.Product == null || !item.Product.IsActive)
                     return (false, "A product in your cart is unavailable.", null);
 
-                if (item.Product.StockQuantity < item.Quantity)
+                var inventory = item.Product.Inventory;
+
+                if (inventory == null)
+                    return (false,
+                        $"Inventory record not found for {item.Product.ProductName}.", null);
+
+                if (inventory.AvailableStock < item.Quantity ||
+                    item.Product.StockQuantity < item.Quantity)
+                {
                     return (false,
                         $"Insufficient stock for {item.Product.ProductName}.", null);
+                }
             }
 
             var order = new Order
@@ -77,6 +87,7 @@ public class OrderService : IOrderService
             foreach (var item in cart.Items)
             {
                 var product = item.Product;
+                var inventory = product.Inventory;
 
                 order.Items.Add(new OrderItem
                 {
@@ -89,6 +100,8 @@ public class OrderService : IOrderService
                 order.TotalAmount += product.Price * item.Quantity;
 
                 product.StockQuantity -= item.Quantity;
+                inventory.AvailableStock -= item.Quantity;
+                inventory.LastUpdated = DateTime.UtcNow;
             }
 
             order.Payments.Add(new Payment
@@ -155,6 +168,7 @@ public class OrderService : IOrderService
                 .Where(o => o.OrderId == orderId && o.UserId == userId)
                 .Include(o => o.Items)
                     .ThenInclude(i => i.Product)
+                        .ThenInclude(p => p.Inventory)
                 .Include(o => o.Payments)
                 .FirstOrDefaultAsync();
 
@@ -166,7 +180,21 @@ public class OrderService : IOrderService
 
             foreach (var item in order.Items)
             {
-                item.Product.StockQuantity += item.Quantity;
+                if (item.Product.Inventory == null)
+                {
+                    return (false,
+                        $"Inventory record not found for {item.Product.ProductName}.");
+                }
+            }
+
+            foreach (var item in order.Items)
+            {
+                var product = item.Product;
+                var inventory = product.Inventory;
+
+                product.StockQuantity += item.Quantity;
+                inventory.AvailableStock += item.Quantity;
+                inventory.LastUpdated = DateTime.UtcNow;
             }
 
             order.OrderStatus = "Cancelled";
@@ -180,7 +208,8 @@ public class OrderService : IOrderService
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
 
-            return (true, "Order cancelled successfully. Simulated refund completed.");
+            return (true,
+                "Order cancelled successfully. Simulated refund completed.");
         }
         catch
         {

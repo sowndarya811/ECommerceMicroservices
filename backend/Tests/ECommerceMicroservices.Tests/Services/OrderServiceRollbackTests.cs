@@ -41,6 +41,14 @@ public class OrderServiceRollbackTests
             Category = category
         };
 
+        product.Inventory = new Inventory
+        {
+            AvailableStock = 10,
+            ReorderLevel = 5,
+            LastUpdated = DateTime.UtcNow,
+            Product = product
+        };
+
         context.Products.Add(product);
 
         var cart = new Cart
@@ -62,7 +70,7 @@ public class OrderServiceRollbackTests
 
         await context.SaveChangesAsync();
 
-        // Force payment insertion to fail after checkout starts.
+        // Force payment insertion to fail.
         await context.Database.ExecuteSqlRawAsync(
             """
             CREATE TRIGGER FailPaymentInsert
@@ -80,25 +88,34 @@ public class OrderServiceRollbackTests
             PaymentMethod = "Simulated"
         };
 
-        // Checkout should fail when payment insertion is attempted.
+        // Checkout should throw when payment insertion fails.
         await Assert.ThrowsAsync<DbUpdateException>(
             () => service.CheckoutAsync(1, request));
 
-        // Reload tracked product to verify database value.
+        // Reload product from database.
         await context.Entry(product).ReloadAsync();
 
+        // Verify product stock was rolled back.
         Assert.Equal(10, product.StockQuantity);
 
-        // Verify that no order or payment was persisted.
+        // Verify inventory stock was also rolled back.
+        var savedInventory = await context.Inventories
+            .AsNoTracking()
+            .SingleAsync(i => i.ProductId == product.ProductId);
+
+        Assert.Equal(10, savedInventory.AvailableStock);
+
+        // Verify no order was persisted.
         Assert.Equal(
             0,
             await context.Orders.AsNoTracking().CountAsync());
 
+        // Verify no payment was persisted.
         Assert.Equal(
             0,
             await context.Payments.AsNoTracking().CountAsync());
 
-        // Cart item must remain available after rollback.
+        // Verify cart item remains available.
         Assert.Equal(
             1,
             await context.CartItems.AsNoTracking().CountAsync());

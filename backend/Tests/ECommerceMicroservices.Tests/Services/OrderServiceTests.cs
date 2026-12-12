@@ -46,8 +46,17 @@ public class OrderServiceTests
             CategoryId = 1
         };
 
+        product.Inventory = new Inventory
+        {
+            AvailableStock = stock,
+            ReorderLevel = 10,
+            LastUpdated = DateTime.UtcNow,
+            Product = product
+        };
+
         context.Categories.Add(category);
         context.Products.Add(product);
+
         await context.SaveChangesAsync();
 
         var cart = new Cart
@@ -98,6 +107,7 @@ public class OrderServiceTests
         Assert.Equal(2000m, result.Order.Items[0].Subtotal);
 
         Assert.Equal(8, product.StockQuantity);
+        Assert.Equal(8, product.Inventory.AvailableStock);
         Assert.Empty(cart.Items);
         Assert.Single(await context.Orders.ToListAsync());
         Assert.Single(await context.Payments.ToListAsync());
@@ -149,6 +159,7 @@ public class OrderServiceTests
         Assert.False(result.Success);
         Assert.Contains("Insufficient stock", result.Message);
         Assert.Equal(2, product.StockQuantity);
+        Assert.Equal(2, product.Inventory.AvailableStock);
         Assert.Empty(await context.Orders.ToListAsync());
     }
 
@@ -350,6 +361,7 @@ public class OrderServiceTests
 
         Assert.True(checkout.Success);
         Assert.Equal(8, product.StockQuantity);
+        Assert.Equal(8, product.Inventory.AvailableStock);
 
         var result = await service.CancelOrderAsync(
             1, checkout.Order!.OrderId);
@@ -360,6 +372,7 @@ public class OrderServiceTests
             result.Message);
 
         Assert.Equal(10, product.StockQuantity);
+        Assert.Equal(10, product.Inventory.AvailableStock);
 
         var savedOrder = await context.Orders
             .Include(o => o.Payments)
@@ -378,6 +391,9 @@ public class OrderServiceTests
 
         var checkout = await service.CheckoutAsync(1, ValidRequest());
 
+        Assert.True(checkout.Success);
+        Assert.NotNull(checkout.Order);
+
         var result = await service.CancelOrderAsync(
             2, checkout.Order!.OrderId);
 
@@ -393,6 +409,10 @@ public class OrderServiceTests
         var service = new OrderService(context);
 
         var checkout = await service.CheckoutAsync(1, ValidRequest());
+
+        Assert.True(checkout.Success);
+        Assert.NotNull(checkout.Order);
+
         var orderId = checkout.Order!.OrderId;
 
         var firstResult = await service.CancelOrderAsync(1, orderId);

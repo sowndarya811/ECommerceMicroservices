@@ -19,12 +19,14 @@ public class CartRepository : ICartRepository
         return await _context.Carts
             .Include(c => c.Items)
                 .ThenInclude(i => i.Product)
+                    .ThenInclude(p => p.Inventory)
             .FirstOrDefaultAsync(c => c.UserId == userId);
     }
 
     public async Task<Product?> GetProductByIdAsync(int productId)
     {
         return await _context.Products
+            .Include(p => p.Inventory)
             .FirstOrDefaultAsync(p =>
                 p.ProductId == productId && p.IsActive);
     }

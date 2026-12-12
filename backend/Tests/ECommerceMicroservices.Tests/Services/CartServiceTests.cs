@@ -19,7 +19,7 @@ public class CartServiceTests
         int stock = 10,
         bool active = true)
     {
-        return new Product
+        var product = new Product
         {
             ProductId = id,
             ProductName = name,
@@ -27,6 +27,18 @@ public class CartServiceTests
             StockQuantity = stock,
             IsActive = active
         };
+
+        product.Inventory = new Inventory
+        {
+            InventoryId = id,
+            ProductId = id,
+            AvailableStock = stock,
+            ReorderLevel = 10,
+            LastUpdated = DateTime.UtcNow,
+            Product = product
+        };
+
+        return product;
     }
 
     private static Cart CreateCart()

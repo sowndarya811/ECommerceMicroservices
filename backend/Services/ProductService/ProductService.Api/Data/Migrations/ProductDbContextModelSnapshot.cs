@@ -98,6 +98,39 @@ namespace ProductService.Api.Data.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("ProductService.Api.Entities.Inventory", b =>
+                {
+                    b.Property<int>("InventoryId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("InventoryId"));
+
+                    b.Property<int>("AvailableStock")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("LastUpdated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReorderLevel")
+                        .HasColumnType("int");
+
+                    b.HasKey("InventoryId");
+
+                    b.HasIndex("ProductId")
+                        .IsUnique();
+
+                    b.ToTable("Inventories", t =>
+                        {
+                            t.HasCheckConstraint("CK_Inventory_AvailableStock", "[AvailableStock] >= 0");
+
+                            t.HasCheckConstraint("CK_Inventory_ReorderLevel", "[ReorderLevel] >= 0");
+                        });
+                });
+
             modelBuilder.Entity("ProductService.Api.Entities.Order", b =>
                 {
                     b.Property<int>("OrderId")
@@ -268,6 +301,17 @@ namespace ProductService.Api.Data.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("ProductService.Api.Entities.Inventory", b =>
+                {
+                    b.HasOne("ProductService.Api.Entities.Product", "Product")
+                        .WithOne("Inventory")
+                        .HasForeignKey("ProductService.Api.Entities.Inventory", "ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("ProductService.Api.Entities.OrderItem", b =>
                 {
                     b.HasOne("ProductService.Api.Entities.Order", "Order")
@@ -324,6 +368,12 @@ namespace ProductService.Api.Data.Migrations
                     b.Navigation("Items");
 
                     b.Navigation("Payments");
+                });
+
+            modelBuilder.Entity("ProductService.Api.Entities.Product", b =>
+                {
+                    b.Navigation("Inventory")
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }
