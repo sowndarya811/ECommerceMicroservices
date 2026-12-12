@@ -1,7 +1,6 @@
-
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { map, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 
 export interface Product {
   productId: number;
@@ -41,45 +40,27 @@ export interface ProductPagedResponse {
   totalPages: number;
 }
 
-interface ProductApiResponse {
-  value: Product[];
-  Count: number;
-}
-
 @Injectable({ providedIn: 'root' })
 export class ProductService {
   private http = inject(HttpClient);
   private apiUrl = 'http://localhost:5035/api/products';
 
   getProducts(): Observable<Product[]> {
-    return this.http
-      .get<ProductApiResponse>(this.apiUrl)
-      .pipe(
-        map(response => response.value ?? [])
-      );
+    return this.http.get<Product[]>(this.apiUrl);
   }
 
   getProductById(id: number): Observable<Product> {
     return this.http.get<Product>(`${this.apiUrl}/${id}`);
   }
 
-  searchProducts(
-    search: ProductSearchRequest
-  ): Observable<ProductPagedResponse> {
+  searchProducts(search: ProductSearchRequest): Observable<ProductPagedResponse> {
     let params = new HttpParams();
 
-    if (search.keyword) {
-      params = params.set('keyword', search.keyword);
-    }
-
-    if (search.categoryId) {
-      params = params.set('categoryId', search.categoryId);
-    }
-
+    if (search.keyword) params = params.set('keyword', search.keyword);
+    if (search.categoryId) params = params.set('categoryId', search.categoryId);
     if (search.minPrice !== null && search.minPrice !== undefined) {
       params = params.set('minPrice', search.minPrice);
     }
-
     if (search.maxPrice !== null && search.maxPrice !== undefined) {
       params = params.set('maxPrice', search.maxPrice);
     }

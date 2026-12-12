@@ -1,4 +1,3 @@
-
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import {
@@ -7,7 +6,6 @@ import {
   combineLatest,
   filter,
   map,
-  mergeMap,
   tap
 } from 'rxjs';
 
@@ -28,6 +26,11 @@ export interface Cart {
   totalAmount: number;
 }
 
+interface CartApiResponse {
+  message: string;
+  cart: Cart;
+}
+
 @Injectable({ providedIn: 'root' })
 export class CartService {
   private http = inject(HttpClient);
@@ -46,9 +49,7 @@ export class CartService {
   );
 
   readonly cartCount$ = this.items$.pipe(
-    map(items =>
-      items.reduce((total, item) => total + item.quantity, 0)
-    )
+    map(items => items.reduce((total, item) => total + item.quantity, 0))
   );
 
   readonly totalAmount$ = this.cart$.pipe(
@@ -59,10 +60,7 @@ export class CartService {
     this.items$,
     this.totalAmount$
   ]).pipe(
-    map(([items, totalAmount]) => ({
-      items,
-      totalAmount
-    }))
+    map(([items, totalAmount]) => ({ items, totalAmount }))
   );
 
   getCart(): Observable<Cart> {
@@ -71,9 +69,8 @@ export class CartService {
     );
   }
 
-
   addToCart(productId: number, quantity: number): Observable<Cart> {
-    return this.http.post<{ message: string; cart: Cart }>(
+    return this.http.post<CartApiResponse>(
       `${this.apiUrl}/items`,
       { productId, quantity }
     ).pipe(
@@ -82,24 +79,22 @@ export class CartService {
     );
   }
 
-
-  updateQuantity(
-    cartItemId: number,
-    quantity: number
-  ): Observable<Cart> {
-    return this.http.put<Cart>(
+  updateQuantity(cartItemId: number, quantity: number): Observable<Cart> {
+    return this.http.put<CartApiResponse>(
       `${this.apiUrl}/items/${cartItemId}`,
       { quantity }
     ).pipe(
+      map(response => response.cart),
       tap(cart => this.cartSubject.next(cart))
     );
   }
 
   removeItem(cartItemId: number): Observable<Cart> {
-    return this.http.delete<void>(
+    return this.http.delete<CartApiResponse>(
       `${this.apiUrl}/items/${cartItemId}`
     ).pipe(
-      mergeMap(() => this.getCart())
+      map(response => response.cart),
+      tap(cart => this.cartSubject.next(cart))
     );
   }
 

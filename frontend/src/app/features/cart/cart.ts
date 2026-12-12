@@ -1,4 +1,3 @@
-
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -60,9 +59,10 @@ export class CartComponent implements OnInit {
 
   removeItem(cartItemId: number): void {
     this.cartService.removeItem(cartItemId).subscribe({
-      next: () => {
+      next: cart => {
+        this.cart = cart;
+        this.errorMessage = '';
         this.successMessage = 'Item removed from cart.';
-        this.loadCart();
       },
       error: () => {
         this.errorMessage = 'Unable to remove item.';
