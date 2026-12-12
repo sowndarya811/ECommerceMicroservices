@@ -401,11 +401,12 @@ public class OrderServiceTests
         Assert.Equal("Order not found.", result.Message);
     }
 
+
     [Fact]
     public async Task CancelOrderAsync_AlreadyCancelledOrder_ReturnsFailure()
     {
         await using var context = CreateContext();
-        await SeedCartAsync(context);
+        var (product, _) = await SeedCartAsync(context);
         var service = new OrderService(context);
 
         var checkout = await service.CheckoutAsync(1, ValidRequest());
@@ -416,12 +417,28 @@ public class OrderServiceTests
         var orderId = checkout.Order!.OrderId;
 
         var firstResult = await service.CancelOrderAsync(1, orderId);
-        var secondResult = await service.CancelOrderAsync(1, orderId);
 
         Assert.True(firstResult.Success);
+        Assert.Equal(10, product.StockQuantity);
+        Assert.Equal(10, product.Inventory.AvailableStock);
+
+        var secondResult = await service.CancelOrderAsync(1, orderId);
+
         Assert.False(secondResult.Success);
         Assert.Equal(
             "This order cannot be cancelled.",
             secondResult.Message);
+
+        // Stock must not be restored again.
+        Assert.Equal(10, product.StockQuantity);
+        Assert.Equal(10, product.Inventory.AvailableStock);
+
+        // Payment must remain refunded.
+        var savedOrder = await context.Orders
+            .Include(o => o.Payments)
+            .FirstAsync();
+
+        Assert.Equal("Cancelled", savedOrder.OrderStatus);
+        Assert.Equal("Refunded", savedOrder.Payments.First().PaymentStatus);
     }
 }

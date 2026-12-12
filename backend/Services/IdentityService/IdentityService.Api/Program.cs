@@ -63,3 +63,5 @@ if (app.Environment.IsDevelopment())
         app.Configuration);
 }
 app.Run();
+
+public partial class Program { }
